@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DropAI">
+<meta name="description" content="Gestão inteligente de loja dropshipping com IA">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+<title>DropAI — Loja Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080810;
+    --bg2: #0e0e1c;
+    --bg3: #151528;
+    --border: rgba(120,80,255,0.18);
+    --accent: #7b4fff;
+    --accent2: #ff4f9b;
+    --accent3: #4fffd4;
+    --text: #e8e4ff;
+    --text2: #9490b8;
+    --text3: #5a5680;
+    --green: #2dffb0;
+    --red: #ff4f72;
+    --yellow: #ffd24f;
+    --shopee: #ff6633;
+    --ml: #ffe600;
+    --card-glow: 0 0 40px rgba(123,79,255,0.12);
+    --radius: 16px;
+    --nav-h: 64px;
+    --bottom-h: 72px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* ── LAYOUT ── */
+  #app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
+
+  /* SIDEBAR desktop */
+  #sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    z-index: 100;
+    transition: width .3s;
+  }
+  .sidebar-logo {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo .logo-mark {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+  }
+  .sidebar-logo .logo-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+    letter-spacing: .5px;
+  }
+  .sidebar-nav { padding: 14px 10px; flex: 1; overflow-y: auto; }
+  .nav-section-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 10px 10px 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text2);
+    transition: all .2s;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+  }
+  .nav-item:hover { background: rgba(123,79,255,.1); color: var(--text); }
+  .nav-item.active {
+    background: rgba(123,79,255,.18);
+    color: var(--accent);
+    border-color: rgba(123,79,255,.25);
+  }
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+  .sidebar-footer {
+    padding: 14px 10px;
+    border-top: 1px solid var(--border);
+  }
+  .platform-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    margin-bottom: 6px;
+    border: 1px solid var(--border);
+  }
+  .platform-badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .platform-badge.shopee .dot { background: var(--shopee); box-shadow: 0 0 6px var(--shopee); }
+  .platform-badge.ml .dot { background: var(--ml); box-shadow: 0 0 6px var(--ml); }
+
+  /* MAIN AREA */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* TOP BAR */
+  #topbar {
+    height: var(--nav-h);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 50;
+  }
+  .topbar-title { font-size: 16px; font-weight: 600; flex: 1; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #9066ff; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(123,79,255,.4); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: rgba(123,79,255,.1); color: var(--text); }
+  .btn-ai {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+
+  /* CONTENT SCROLL */
+  #content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    scroll-behavior: smooth;
+  }
+  #content::-webkit-scrollbar { width: 5px; }
+  #content::-webkit-scrollbar-track { background: transparent; }
+  #content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* PAGES */
+  .page { display: none; animation: fadeIn .3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* GRID */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: rgba(123,79,255,.35); box-shadow: var(--card-glow); }
+  .card-label {
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .card-delta {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .section-sub { font-size: 12px; color: var(--text3); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: var(--bg3);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--text3);
+    padding: 11px 14px;
+    text-align: left;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  td {
+    padding: 12px 14px;
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tr:hover td { background: rgba(123,79,255,.04); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge-shopee { background: rgba(255,102,51,.15); color: var(--shopee); }
+  .badge-ml { background: rgba(255,230,0,.12); color: #e8c600; }
+  .badge-green { background: rgba(45,255,176,.12); color: var(--green); }
+  .badge-red { background: rgba(255,79,114,.12); color: var(--red); }
+  .badge-yellow { background: rgba(255,210,79,.12); color: var(--yellow); }
+  .badge-purple { background: rgba(123,79,255,.15); color: var(--accent); }
+
+  /* MARGIN BAR */
+  .margin-bar { display: flex; align-items: center; gap: 8px; }
+  .margin-track {
+    flex: 1;
+    height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .margin-fill { height: 100%; border-radius: 2px; transition: width .5s; }
+  .margin-fill.good { background: var(--green); }
+  .margin-fill.ok { background: var(--yellow); }
+  .margin-fill.bad { background: var(--red); }
+
+  /* CHAT */
+  #chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: calc(100vh - var(--nav-h) - 40px);
+  }
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ai-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+    min-height: 0;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .msg {
+    display: flex;
+    gap: 10px;
+    animation: fadeIn .25s ease;
+  }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .msg.ai .msg-avatar { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .msg.user .msg-avatar { background: var(--bg3); border: 1px solid var(--border); }
+  .msg-bubble {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .msg.ai .msg-bubble {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+  }
+  .msg.user .msg-bubble {
+    background: var(--accent);
+    color: #fff;
+    border-top-right-radius: 4px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+    color: var(--text2);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(123,79,255,.1); }
+  .chat-input-wrap {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color .2s;
+    resize: none;
+    height: 44px;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-input::placeholder { color: var(--text3); }
+  .send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover { background: #9066ff; }
+  .send-btn:disabled { opacity: .5; cursor: default; }
+
+  /* TYPING */
+  .typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    background: var(--text3);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: .2s; }
+  .typing-dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-6px); }
+  }
+
+  /* TRENDING */
+  .trend-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .trend-item:last-child { border-bottom: none; }
+  .trend-rank {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    width: 20px;
+  }
+  .trend-info { flex: 1; min-width: 0; }
+  .trend-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trend-category { font-size: 11px; color: var(--text3); }
+  .trend-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  /* ORDERS */
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg3);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .order-item:hover { border-color: rgba(123,79,255,.35); }
+  .order-icon { font-size: 22px; width: 36px; text-align: center; }
+  .order-info { flex: 1; min-width: 0; }
+  .order-name { font-size: 13px; font-weight: 500; }
+  .order-id { font-size: 11px; color: var(--text3); font-family: 'Space Mono', monospace; }
+  .order-right { text-align: right; }
+  .order-price { font-size: 13px; font-weight: 600; color: var(--green); font-family: 'Space Mono', monospace; }
+  .order-date { font-size: 11px; color: var(--text3); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(20px);
+    transition: transform .25s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 17px; font-weight: 600; }
+  .modal-close { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; display: block; }
+  .form-input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ai-desc-box {
+    background: var(--bg3);
+    border: 1px solid rgba(123,79,255,.3);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+    min-height: 80px;
+    position: relative;
+  }
+  .ai-gen-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .margin-preview {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .margin-preview-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .margin-preview-row.total { color: var(--green); font-weight: 600; border-top: 1px solid var(--border); padding-top: 8px; margin-top: 4px; }
+
+  /* BOTTOM NAV mobile */
+  #bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--bottom-h);
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-nav-inner {
+    display: flex;
+    height: calc(var(--bottom-h) - env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 10px;
+    transition: color .2s;
+    border: none;
+    background: none;
+    font-family: inherit;
+    padding: 8px 0;
+  }
+  .bottom-item .bi { font-size: 20px; }
+  .bottom-item.active { color: var(--accent); }
+  .bottom-item.active .bi { filter: drop-shadow(0 0 6px var(--accent)); }
+
+  /* MOBILE TOP */
+  #mobile-header {
+    display: none;
+    height: 56px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .mobile-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    flex: 1;
+  }
+
+  /* INSTALL BANNER */
+  #install-banner {
+    position: fixed;
+    bottom: calc(var(--bottom-h) + 10px);
+    left: 16px; right: 16px;
+    background: linear-gradient(135deg, rgba(123,79,255,.95), rgba(255,79,155,.95));
+    backdrop-filter: blur(10px);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 150;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all .4s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+  #install-banner.show { transform: translateY(0); opacity: 1; pointer-events: all; }
+  #install-banner.desktop { bottom: 20px; left: auto; right: 20px; max-width: 320px; }
+  .install-text { flex: 1; font-size: 13px; font-weight: 500; }
+  .install-text small { display: block; font-size: 11px; opacity: .8; margin-top: 2px; }
+  .install-btn { background: rgba(255,255,255,.2); border: none; color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .install-close { background: none; border: none; color: rgba(255,255,255,.7); font-size: 18px; cursor: pointer; }
+
+  /* GLOW EFFECTS */
+  .glow-purple { box-shadow: 0 0 20px rgba(123,79,255,.2); }
+  .glow-green { box-shadow: 0 0 20px rgba(45,255,176,.15); }
+
+  /* SPARKLINE */
+  .sparkline { width: 80px; height: 30px; }
+
+  /* PRODUCT CARD mobile */
+  .product-card-mobile {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: border-color .2s;
+  }
+  .product-card-mobile:hover { border-color: rgba(123,79,255,.35); }
+  .pcm-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .pcm-name { font-size: 14px; font-weight: 500; }
+  .pcm-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color: var(--text2); }
+  .pcm-field span { display: block; font-size: 13px; color: var(--text); font-weight: 500; }
+  .pcm-footer { margin-top: 10px; display: flex; gap: 6px; }
+
+  /* SUPPLIER CARD */
+  .supplier-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .supplier-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .supplier-icon { font-size: 28px; }
+  .supplier-name { font-size: 14px; font-weight: 600; }
+  .supplier-origin { font-size: 12px; color: var(--text3); }
+  .supplier-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .supplier-stat label { font-size: 10px; color: var(--text3); display: block; }
+  .supplier-stat span { font-size: 13px; font-weight: 500; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    #sidebar { display: none; }
+    #bottom-nav { display: flex; }
+    #mobile-header { display: flex; }
+    #topbar { display: none; }
+    #content { padding: 14px 14px calc(var(--bottom-h) + 14px); }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+    .card-value { font-size: 20px; }
+    .table-wrap { display: none; }
+    #chat-container { max-height: calc(100dvh - 56px - var(--bottom-h) - 28px); }
+    #install-banner { bottom: calc(var(--bottom-h) + 12px); }
+  }
+  @media (min-width: 769px) {
+    #install-banner.desktop { display: flex; }
+  }
+  @media (min-width: 769px) and (max-width: 1024px) {
+    #sidebar { width: 180px; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* PRODUCT CARDS on mobile only */
+  .products-mobile { display: none; }
+  @media (max-width: 768px) { .products-mobile { display: block; } }
+
+  /* NOTCH safe area top */
+  @supports (padding-top: env(safe-area-inset-top)) {
+    #mobile-header { padding-top: env(safe-area-inset-top); height: calc(56px + env(safe-area-inset-top)); }
+  }
+
+  /* SCROLLBAR hiding for chat */
+  .hide-scroll { scrollbar-width: none; }
+  .hide-scroll::-webkit-scrollbar { display: none; }
+
+  /* PULSE animation */
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  .pulse { animation: pulse 1.5s infinite; }
+
+  /* AI ANALYZING */
+  .ai-analyzing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 8px;
+  }
+
+  /* STAT HIGHLIGHT */
+  .stat-highlight {
+    background: linear-gradient(135deg, rgba(123,79,255,.1), rgba(255,79,155,.08));
+    border: 1px solid rgba(123,79,255,.2);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- SIDEBAR (desktop) -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">DropAI</div>
+      <div class="logo-sub">Loja Inteligente</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <div class="nav-item active" onclick="goTo('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="goTo('products')">
+        <span class="nav-icon">📦</span> Produtos
+      </div>
+      <div class="nav-item" onclick="goTo('orders')">
+        <span class="nav-icon">🛒</span> Pedidos
+      </div>
+      <div class="nav-section-label" style="margin-top:8px">Inteligência</div>
+      <div class="nav-item" onclick="goTo('ai')">
+        <span class="nav-icon">🤖</span> IA Assistente
+      </div>
+      <div class="nav-item" onclick="goTo('trending')">
+        <span class="nav-icon">🔥</span> Tendências
+      </div>
+      <div class="nav-section-label" style="margin-top:8px">Operações</div>
+      <div class="nav-item" onclick="goTo('suppliers')">
+        <span class="nav-icon">🏭</span> Fornecedores
+      </div>
+      <div class="nav-item" onclick="goTo('analytics')">
+        <span class="nav-icon">📈</span> Relatórios
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="platform-badge shopee">
+        <div class="dot"></div>
+        <span style="color:var(--shopee);font-size:13px">Shopee</span>
+        <span style="color:var(--text3);font-size:11px;margin-left:auto">● Conectado</span>
+      </div>
+      <div class="platform-badge ml">
+        <div class="dot"></div>
+        <span style="color:#e8c600;font-size:13px">Mercado Livre</span>
+        <span style="color:var(--text3);font-size:11px;margin-left:auto">● Conectado</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- MOBILE HEADER -->
+    <div id="mobile-header">
+      <div class="mobile-logo">DropAI</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:11px;color:var(--text3)" id="mobile-page-label">Dashboard</span>
+        <button class="btn btn-primary" style="padding:6px 12px;font-size:12px" onclick="openModal()">+ Anúncio</button>
+      </div>
+    </div>
+
+    <!-- DESKTOP TOPBAR -->
+    <div id="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" onclick="goTo('ai')">🤖 Perguntar IA</button>
+        <button class="btn btn-primary" onclick="openModal()">+ Novo Anúncio</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div id="content">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div class="page active" id="page-dashboard">
+        <!-- KPI Cards -->
+        <div class="grid-4">
+          <div class="card stat-highlight">
+            <div class="card-label">Receita (mês)</div>
+            <div class="card-value" style="color:var(--green)">R$<span id="kpi-revenue">18.420</span></div>
+            <div class="card-delta delta-up">▲ 23% vs mês passado</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Pedidos</div>
+            <div class="card-value">347</div>
+            <div class="card-delta delta-up">▲ 18% esta semana</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Produtos Ativos</div>
+            <div class="card-value">62</div>
+            <div class="card-delta" style="color:var(--text3)">→ 8 pendentes revisão</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Margem Média</div>
+            <div class="card-value" style="color:var(--accent)">34%</div>
+            <div class="card-delta delta-up">▲ 3pp esta semana</div>
+          </div>
+        </div>
+
+        <!-- Products + Trending -->
+        <div class="grid-2" style="margin-top:0">
+          <!-- Products Table (desktop) -->
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="padding:16px 18px" class="section-header">
+              <div>
+                <div class="section-title">Meus Produtos</div>
+                <div class="section-sub">Top performers do mês</div>
+              </div>
+              <button class="btn btn-ghost" style="font-size:12px" onclick="goTo('products')">Ver todos</button>
+            </div>
+            <div class="table-wrap" style="border:none;border-radius:0">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Plataforma</th>
+                    <th>Margem</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody">
+                </tbody>
+              </table>
+            </div>
+            <!-- Mobile cards version -->
+            <div class="products-mobile" id="products-mobile" style="padding:0 14px 14px">
+            </div>
+          </div>
+
+          <!-- Right panel -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <!-- Quick AI -->
+            <div class="card" style="background:linear-gradient(135deg,rgba(123,79,255,.12),rgba(255,79,155,.08));border-color:rgba(123,79,255,.25)">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <div style="font-size:24px">🤖</div>
+                <div>
+                  <div style="font-size:14px;font-weight:600">IA Assistente</div>
+                  <div style="font-size:11px;color:var(--text3)">Pergunte sobre sua loja</div>
+                </div>
+              </div>
+              <div class="chips">
+                <div class="chip" onclick="quickAsk('tendências')">🔥 Tendências</div>
+                <div class="chip" onclick="quickAsk('margem')">💰 Margem</div>
+                <div class="chip" onclick="quickAsk('fornecedor')">🏭 Fornecedor</div>
+                <div class="chip" onclick="quickAsk('precificação')">🏷️ Preços</div>
+              </div>
+            </div>
+
+            <!-- Orders summary -->
+            <div class="card" style="padding:16px">
+              <div class="section-header" style="margin-bottom:12px">
+                <div class="section-title">Pedidos Recentes</div>
+                <button class="btn btn-ghost" style="font-size:11px" onclick="goTo('orders')">Ver mais</button>
+              </div>
+              <div id="orders-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PRODUCTS ═══ -->
+      <div class="page" id="page-products">
+        <div class="section-header">
+          <div>
+            <div class="section-title" style="font-size:18px">Catálogo de Produtos</div>
+            <div class="section-sub">62 produtos ativos em 2 plataformas</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" style="font-size:12px">Filtrar</button>
+            <button class="btn btn-primary" onclick="openModal()">+ Novo Anúncio</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrap" style="border:none">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Fornecedor</th>
+                  <th>Plataforma</th>
+                  <th>Custo</th>
+                  <th>Preço</th>
+                  <th>Margem</th>
+                  <th>Vendas/mês</th>
+                  <th>Status</th>
+                  <th>IA</th>
+                </tr>
+              </thead>
+              <tbody id="products-full-tbody"></tbody>
+            </table>
+          </div>
+          <div class="products-mobile" id="products-full-mobile" style="padding:14px"></div>
+        </div>
+      </div>
+
+      <!-- ═══ ORDERS ═══ -->
+      <div class="page" id="page-orders">
+        <div class="section-header">
+          <div>
+            <div class="section-title" style="font-size:18px">Pedidos</div>
+            <div class="section-sub">347 pedidos este mês</div>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:20px">
+          <div class="card"><div class="card-label">Entregues</div><div class="card-value" style="color:var(--green)">289</div></div>
+          <div class="card"><div class="card-label">Em trânsito</div><div class="card-value" style="color:var(--yellow)">38</div></div>
+          <div class="card"><div class="card-label">Pendentes</div><div class="card-value" style="color:var(--accent)">15</div></div>
+          <div class="card"><div class="card-label">Cancelados</div><div class="card-value" style="color:var(--red)">5</div></div>
+        </div>
+        <div id="orders-full-list"></div>
+      </div>
+
+      <!-- ═══ AI CHAT ═══ -->
+      <div class="page" id="page-ai">
+        <div id="chat-container">
+          <div class="chat-header">
+            <div class="ai-avatar">🤖</div>
+            <div>
+              <div style="font-size:15px;font-weight:600">DropAI Assistant</div>
+              <div style="font-size:12px;color:var(--green);display:flex;align-items:center;gap:4px">
+                <span style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block"></span>
+                Online — Claude Sonnet
+              </div>
+            </div>
+          </div>
+          <div class="chat-messages hide-scroll" id="chat-messages">
+            <div class="msg ai">
+              <div class="msg-avatar">🤖</div>
+              <div>
+                <div class="msg-bubble">Olá! Sou o DropAI, seu assistente especializado em dropshipping para Shopee e Mercado Livre. Posso ajudar com análise de margem, tendências de produto, estratégias de precificação e muito mais. Como posso ajudar hoje? 🚀</div>
+                <div class="chips" style="margin-top:8px">
+                  <div class="chip" onclick="sendChip('Quais produtos estão em alta esta semana?')">🔥 Tendências</div>
+                  <div class="chip" onclick="sendChip('Analise minha margem atual')">💰 Margem</div>
+                  <div class="chip" onclick="sendChip('Melhores fornecedores hoje')">🏭 Fornecedores</div>
+                  <div class="chip" onclick="sendChip('Como melhorar meu título de anúncio?')">✏️ Anúncio</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-wrap">
+            <textarea class="chat-input" id="chat-input" placeholder="Pergunte sobre tendências, margem, fornecedores..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+            <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ TRENDING ═══ -->
+      <div class="page" id="page-trending">
+        <div class="section-header">
+          <div>
+            <div class="section-title" style="font-size:18px">🔥 Produtos em Alta</div>
+            <div class="section-sub">Atualizado por IA — hoje</div>
+          </div>
+          <button class="btn btn-ai" onclick="refreshTrending()">⚡ Atualizar IA</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="margin-bottom:12px;font-size:13px;font-weight:600;color:var(--shopee)">🛒 Shopee</div>
+            <div id="trending-shopee"></div>
+          </div>
+          <div class="card">
+            <div style="margin-bottom:12px;font-size:13px;font-weight:600;color:#e8c600">🏪 Mercado Livre</div>
+            <div id="trending-ml"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SUPPLIERS ═══ -->
+      <div class="page" id="page-suppliers">
+        <div class="section-header">
+          <div>
+            <div class="section-title" style="font-size:18px">🏭 Fornecedores</div>
+            <div class="section-sub">Parceiros avaliados pela IA</div>
+          </div>
+        </div>
+        <div class="grid-3" id="suppliers-grid"></div>
+      </div>
+
+      <!-- ═══ ANALYTICS ═══ -->
+      <div class="page" id="page-analytics">
+        <div class="section-header">
+          <div class="section-title" style="font-size:18px">📈 Relatórios</div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-label">Receita por Plataforma</div>
+            <div style="margin-top:14px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+                <span>🛒 Shopee</span><span style="color:var(--shopee);font-family:'Space Mono',monospace">R$ 11.052</span>
+              </div>
+              <div class="margin-track" style="height:8px;margin-bottom:14px"><div class="margin-fill good" style="width:60%;background:var(--shopee)"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+                <span>🏪 Mercado Livre</span><span style="color:#e8c600;font-family:'Space Mono',monospace">R$ 7.368</span>
+              </div>
+              <div class="margin-track" style="height:8px"><div class="margin-fill" style="width:40%;background:#e8c600"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Performance Semanal</div>
+            <div style="margin-top:14px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:80px">
+              <div style="display:contents" id="weekly-chart"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:6px">
+              <span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-top:0">
+          <div class="card"><div class="card-label">Taxa Conversão</div><div class="card-value">3.2%</div></div>
+          <div class="card"><div class="card-label">Ticket Médio</div><div class="card-value" style="font-size:18px">R$ 53,10</div></div>
+          <div class="card"><div class="card-label">Retorno</div><div class="card-value" style="color:var(--red)">2.1%</div></div>
+          <div class="card"><div class="card-label">Avaliação Média</div><div class="card-value" style="color:var(--yellow)">4.7⭐</div></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- BOTTOM NAV (mobile) -->
+<nav id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bottom-item active" onclick="goTo('dashboard')" id="bnav-dashboard">
+      <span class="bi">📊</span><span>Dashboard</span>
+    </button>
+    <button class="bottom-item" onclick="goTo('products')" id="bnav-products">
+      <span class="bi">📦</span><span>Produtos</span>
+    </button>
+    <button class="bottom-item" onclick="goTo('orders')" id="bnav-orders">
+      <span class="bi">🛒</span><span>Pedidos</span>
+    </button>
+    <button class="bottom-item" onclick="goTo('ai')" id="bnav-ai">
+      <span class="bi">🤖</span><span>IA Chat</span>
+    </button>
+    <button class="bottom-item" onclick="goTo('trending')" id="bnav-trending">
+      <span class="bi">🔥</span><span>Trends</span>
+    </button>
+  </div>
+</nav>
+
+<!-- NEW LISTING MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✨ Novo Anúncio com IA</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome do Produto</label>
+      <input class="form-input" id="modal-name" placeholder="Ex: Fone Bluetooth TWS Pro" oninput="scheduleAiDesc()">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Plataforma</label>
+        <select class="form-input" id="modal-platform" onchange="scheduleAiDesc()">
+          <option value="shopee">🛒 Shopee</option>
+          <option value="ml">🏪 Mercado Livre</option>
+          <option value="ambas">🌐 Ambas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoria</label>
+        <select class="form-input" id="modal-category">
+          <option>Eletrônicos</option>
+          <option>Casa e Jardim</option>
+          <option>Moda</option>
+          <option>Esporte</option>
+          <option>Beleza</option>
+          <option>Brinquedos</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Custo (R$)</label>
+        <input class="form-input" id="modal-cost" type="number" placeholder="25,00" oninput="calcMargin()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preço de Venda (R$)</label>
+        <input class="form-input" id="modal-price" type="number" placeholder="89,90" oninput="calcMargin()">
+      </div>
+    </div>
+    <div class="margin-preview" id="margin-preview" style="display:none">
+      <div class="margin-preview-row"><span>Custo</span><span id="mp-cost">-</span></div>
+      <div class="margin-preview-row"><span>Taxa plataforma (~15%)</span><span id="mp-fee">-</span></div>
+      <div class="margin-preview-row"><span>Frete estimado</span><span id="mp-ship">- R$ 8,00</span></div>
+      <div class="margin-preview-row total"><span>💰 Margem Líquida</span><span id="mp-margin">-</span></div>
+    </div>
+    <div class="form-group" style="margin-top:14px">
+      <label class="form-label" style="display:flex;align-items:center;gap:6px">
+        <span style="color:var(--accent)">🤖</span> Descrição Gerada pela IA
+        <span class="pulse" id="ai-desc-loading" style="color:var(--text3);font-size:11px;display:none">gerando...</span>
+      </label>
+      <div class="ai-desc-box">
+        <div id="ai-desc-text" style="color:var(--text3)">Digite o nome do produto para gerar a descrição automaticamente...</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:2" onclick="createListing()">🚀 Publicar Anúncio</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div style="font-size:28px">📲</div>
+  <div class="install-text">
+    Instalar DropAI
+    <small>Acesse como app nativo no seu celular</small>
+  </div>
+  <button class="install-btn" id="install-btn-action">Instalar</button>
+  <button class="install-close" onclick="dismissInstall()">✕</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const PRODUCTS = [
+  { name: 'Fone Bluetooth TWS X9', supplier: 'AliExpress', platform: 'shopee', cost: 28, price: 89, sales: 94, status: 'ativo' },
+  { name: 'Suporte Celular Veicular', supplier: 'Shopee Global', platform: 'ml', cost: 12, price: 44, sales: 76, status: 'ativo' },
+  { name: 'Relógio Smartwatch D20', supplier: 'AliExpress', platform: 'ambas', cost: 45, price: 149, sales: 58, status: 'ativo' },
+  { name: 'Capinha iPhone 15 Pro', supplier: 'Brinkmodel', platform: 'shopee', cost: 8, price: 29, sales: 142, status: 'ativo' },
+  { name: 'Luminária LED USB', supplier: 'AliExpress', platform: 'ml', cost: 14, price: 52, sales: 31, status: 'revisão' },
+  { name: 'Kit Maquiagem 12pc', supplier: 'Shopee Global', platform: 'shopee', cost: 35, price: 98, sales: 67, status: 'ativo' },
+];
+
+const ORDERS = [
+  { name: 'Fone Bluetooth TWS X9', id: '#SHP-9821', platform: 'shopee', price: 89.90, date: 'Hoje 14:22', status: 'enviado', icon: '🎧' },
+  { name: 'Smartwatch D20 Plus', id: '#ML-4432', platform: 'ml', price: 149.00, date: 'Hoje 11:05', status: 'pendente', icon: '⌚' },
+  { name: 'Capinha iPhone 15 Pro', id: '#SHP-9810', platform: 'shopee', price: 29.90, date: 'Ontem 18:45', status: 'entregue', icon: '📱' },
+  { name: 'Kit Maquiagem 12pc', id: '#SHP-9797', platform: 'shopee', price: 98.00, date: 'Ontem 09:12', status: 'entregue', icon: '💄' },
+  { name: 'Suporte Celular Veicular', id: '#ML-4401', platform: 'ml', price: 44.90, date: '02/03', status: 'enviado', icon: '🚗' },
+  { name: 'Luminária LED USB', id: '#ML-4389', platform: 'ml', price: 52.00, date: '01/03', status: 'entregue', icon: '💡' },
+];
+
+const TRENDING_SHOPEE = [
+  { name: 'Micro SD 256GB Kingston', category: 'Eletrônicos', pct: '+312%' },
+  { name: 'Organizador Gaveta Bambu', category: 'Casa', pct: '+287%' },
+  { name: 'Óculos de Sol UV400', category: 'Moda', pct: '+241%' },
+  { name: 'Massageador Pescoço', category: 'Saúde', pct: '+198%' },
+  { name: 'Cabo USB-C 3m Nylon', category: 'Eletrônicos', pct: '+176%' },
+];
+
+const TRENDING_ML = [
+  { name: 'Air Fryer 5L Digital', category: 'Eletrodoméstico', pct: '+389%' },
+  { name: 'Capa Notebook 15" Couro', category: 'Informática', pct: '+251%' },
+  { name: 'Filtro Purificador Água', category: 'Casa', pct: '+219%' },
+  { name: 'Kit Ferramentas 108pc', category: 'Ferramentas', pct: '+184%' },
+  { name: 'Mini Projetor Portátil', category: 'Eletrônicos', pct: '+163%' },
+];
+
+const SUPPLIERS = [
+  { name: 'AliExpress Premium', origin: '🇨🇳 China', icon: '🏭', rating: 4.8, delivery: '12-18 dias', minOrder: 'R$ 0', returns: 'Sim', desc: 'Maior variedade, preços competitivos' },
+  { name: 'Shopee Global', origin: '🇸🇬 Singapura', icon: '🌏', rating: 4.6, delivery: '8-14 dias', minOrder: 'R$ 0', returns: 'Sim', desc: 'Integração nativa, frete grátis' },
+  { name: 'Brinkmodel', origin: '🇧🇷 Brasil', icon: '🇧🇷', rating: 4.9, delivery: '2-4 dias', minOrder: 'R$ 200', returns: 'Sim', desc: 'Estoque nacional, entrega expressa' },
+  { name: 'Bling ERP', origin: '🇧🇷 Brasil', icon: '⚡', rating: 4.7, delivery: 'API', minOrder: 'Assinatura', returns: 'N/A', desc: 'Gestão integrada, dropshipping B2B' },
+  { name: 'Cainiao Logistics', origin: '🇨🇳 China', icon: '✈️', rating: 4.5, delivery: '10-15 dias', minOrder: 'R$ 0', returns: 'Limitado', desc: 'Logística Alibaba, rastreio global' },
+  { name: 'Wish Brasil', origin: '🇺🇸 EUA', icon: '🌟', rating: 4.3, delivery: '15-25 dias', minOrder: 'R$ 0', returns: 'Sim', desc: 'Preços mínimos, volume alto' },
+];
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+let currentPage = 'dashboard';
+
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.bottom-item').forEach(b => b.classList.remove('active'));
+
+  document.getElementById('page-' + page)?.classList.add('active');
+  document.querySelector(`.nav-item[onclick="goTo('${page}')"]`)?.classList.add('active');
+  const bnav = document.getElementById('bnav-' + page);
+  if (bnav) bnav.classList.add('active');
+
+  const titles = { dashboard: 'Dashboard', products: 'Produtos', orders: 'Pedidos', ai: 'IA Assistente', trending: 'Tendências', suppliers: 'Fornecedores', analytics: 'Relatórios' };
+  const t = titles[page] || page;
+  document.getElementById('page-title').textContent = t;
+  document.getElementById('mobile-page-label').textContent = t;
+  currentPage = page;
+}
+
+// ══════════════════════════════════════════════
+// RENDER PRODUCTS
+// ══════════════════════════════════════════════
+function marginInfo(cost, price) {
+  const fee = price * 0.15;
+  const ship = 8;
+  const margin = ((price - cost - fee - ship) / price * 100).toFixed(0);
+  const cls = margin >= 30 ? 'good' : margin >= 15 ? 'ok' : 'bad';
+  return { margin, cls };
+}
+
+function platformBadge(p) {
+  if (p === 'shopee') return '<span class="badge badge-shopee">🛒 Shopee</span>';
+  if (p === 'ml') return '<span class="badge badge-ml">🏪 ML</span>';
+  return '<span class="badge badge-purple">🌐 Ambas</span>';
+}
+
+function statusBadge(s) {
+  if (s === 'ativo') return '<span class="badge badge-green">● Ativo</span>';
+  return '<span class="badge badge-yellow">◌ Revisão</span>';
+}
+
+function renderProducts() {
+  // Dashboard table
+  const tbody = document.getElementById('products-tbody');
+  if (tbody) {
+    tbody.innerHTML = PRODUCTS.slice(0, 4).map(p => {
+      const { margin, cls } = marginInfo(p.cost, p.price);
+      return `<tr>
+        <td><div style="font-size:13px;font-weight:500;max-width:160px;overflow:hidden;text-overflow:ellipsis">${p.name}</div></td>
+        <td>${platformBadge(p.platform)}</td>
+        <td>
+          <div class="margin-bar">
+            <div class="margin-track"><div class="margin-fill ${cls}" style="width:${margin}%"></div></div>
+            <span style="font-size:12px;color:var(--${cls === 'good' ? 'green' : cls === 'ok' ? 'yellow' : 'red'})">${margin}%</span>
+          </div>
+        </td>
+        <td>${statusBadge(p.status)}</td>
+        <td><button class="btn btn-ai" onclick="analyzeProduct('${p.name}')">🤖 IA</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Dashboard mobile
+  const mob = document.getElementById('products-mobile');
+  if (mob) {
+    mob.innerHTML = PRODUCTS.slice(0, 3).map(p => {
+      const { margin, cls } = marginInfo(p.cost, p.price);
+      return `<div class="product-card-mobile">
+        <div class="pcm-header">
+          <div class="pcm-name">${p.name}</div>
+          ${platformBadge(p.platform)}
+        </div>
+        <div class="pcm-body">
+          <div class="pcm-field">Margem<span style="color:var(--${cls==='good'?'green':cls==='ok'?'yellow':'red'})">${margin}%</span></div>
+          <div class="pcm-field">Vendas<span>${p.sales}/mês</span></div>
+        </div>
+        <div class="pcm-footer">
+          <button class="btn btn-ai" onclick="analyzeProduct('${p.name}')">🤖 Analisar</button>
+          ${statusBadge(p.status)}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Full products table
+  const ftbody = document.getElementById('products-full-tbody');
+  if (ftbody) {
+    ftbody.innerHTML = PRODUCTS.map(p => {
+      const { margin, cls } = marginInfo(p.cost, p.price);
+      return `<tr>
+        <td style="font-weight:500">${p.name}</td>
+        <td style="color:var(--text3)">${p.supplier}</td>
+        <td>${platformBadge(p.platform)}</td>
+        <td style="font-family:'Space Mono',monospace">R$ ${p.cost}</td>
+        <td style="font-family:'Space Mono',monospace;color:var(--green)">R$ ${p.price}</td>
+        <td>
+          <div class="margin-bar">
+            <div class="margin-track"><div class="margin-fill ${cls}" style="width:${margin}%"></div></div>
+            <span style="font-size:12px;color:var(--${cls==='good'?'green':cls==='ok'?'yellow':'red'})">${margin}%</span>
+          </div>
+        </td>
+        <td>${p.sales}</td>
+        <td>${statusBadge(p.status)}</td>
+        <td><button class="btn btn-ai" onclick="analyzeProduct('${p.name}')">🤖</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Full products mobile
+  const fmob = document.getElementById('products-full-mobile');
+  if (fmob) {
+    fmob.innerHTML = PRODUCTS.map(p => {
+      const { margin, cls } = marginInfo(p.cost, p.price);
+      return `<div class="product-card-mobile">
+        <div class="pcm-header"><div class="pcm-name">${p.name}</div>${platformBadge(p.platform)}</div>
+        <div class="pcm-body">
+          <div class="pcm-field">Fornecedor<span>${p.supplier}</span></div>
+          <div class="pcm-field">Custo<span>R$ ${p.cost}</span></div>
+          <div class="pcm-field">Preço<span style="color:var(--green)">R$ ${p.price}</span></div>
+          <div class="pcm-field">Margem<span style="color:var(--${cls==='good'?'green':cls==='ok'?'yellow':'red'})">${margin}%</span></div>
+          <div class="pcm-field">Vendas<span>${p.sales}/mês</span></div>
+          <div class="pcm-field">Status<span>${statusBadge(p.status)}</span></div>
+        </div>
+        <div class="pcm-footer"><button class="btn btn-ai" onclick="analyzeProduct('${p.name}')">🤖 Analisar com IA</button></div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ══════════════════════════════════════════════
+// RENDER ORDERS
+// ══════════════════════════════════════════════
+function statusOrderBadge(s) {
+  const m = { enviado: ['badge-yellow','📦 Enviado'], pendente: ['badge-purple','⏳ Pendente'], entregue: ['badge-green','✅ Entregue'] };
+  const [cls, label] = m[s] || ['badge-red', s];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function renderOrders() {
+  const list = document.getElementById('orders-list');
+  if (list) {
+    list.innerHTML = ORDERS.slice(0, 4).map(o => `
+      <div class="order-item">
+        <div class="order-icon">${o.icon}</div>
+        <div class="order-info">
+          <div class="order-name">${o.name}</div>
+          <div class="order-id">${o.id}</div>
+        </div>
+        <div class="order-right">
+          <div class="order-price">R$ ${o.price.toFixed(2)}</div>
+          ${statusOrderBadge(o.status)}
+        </div>
+      </div>`).join('');
+  }
+
+  const full = document.getElementById('orders-full-list');
+  if (full) {
+    full.innerHTML = ORDERS.map(o => `
+      <div class="order-item">
+        <div class="order-icon">${o.icon}</div>
+        <div class="order-info">
+          <div class="order-name">${o.name}</div>
+          <div class="order-id">${o.id} · ${o.date}</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:10px;align-items:center">
+          ${platformBadge(o.platform)}
+          ${statusOrderBadge(o.status)}
+          <div class="order-price">R$ ${o.price.toFixed(2)}</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+// ══════════════════════════════════════════════
+// RENDER TRENDING
+// ══════════════════════════════════════════════
+function renderTrending() {
+  const renderList = (items, containerId) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = items.map((it, i) => `
+      <div class="trend-item">
+        <div class="trend-rank">#${i+1}</div>
+        <div class="trend-info">
+          <div class="trend-name">${it.name}</div>
+          <div class="trend-category">${it.category}</div>
+        </div>
+        <div class="trend-pct">${it.pct}</div>
+        <button class="btn btn-ai" style="margin-left:8px" onclick="analyzeProduct('${it.name}')">+ Add</button>
+      </div>`).join('');
+  };
+  renderList(TRENDING_SHOPEE, 'trending-shopee');
+  renderList(TRENDING_ML, 'trending-ml');
+}
+
+// ══════════════════════════════════════════════
+// RENDER SUPPLIERS
+// ══════════════════════════════════════════════
+function renderSuppliers() {
+  const grid = document.getElementById('suppliers-grid');
+  if (!grid) return;
+  grid.innerHTML = SUPPLIERS.map(s => `
+    <div class="supplier-card">
+      <div class="supplier-header">
+        <div class="supplier-icon">${s.icon}</div>
+        <div>
+          <div class="supplier-name">${s.name}</div>
+          <div class="supplier-origin">${s.origin}</div>
+        </div>
+        <div style="margin-left:auto;color:var(--yellow);font-size:12px">⭐ ${s.rating}</div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:12px">${s.desc}</div>
+      <div class="supplier-stats">
+        <div class="supplier-stat"><label>Prazo</label><span>${s.delivery}</span></div>
+        <div class="supplier-stat"><label>Pedido mín.</label><span>${s.minOrder}</span></div>
+        <div class="supplier-stat"><label>Devoluções</label><span>${s.returns}</span></div>
+        <div class="supplier-stat"><label>Avaliação</label><span style="color:var(--yellow)">★ ${s.rating}</span></div>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:12px;font-size:12px" onclick="askSupplier('${s.name}')">🤖 Analisar fornecedor</button>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// ANALYTICS CHART
+// ══════════════════════════════════════════════
+function renderWeeklyChart() {
+  const vals = [62, 78, 55, 91, 84, 106, 97];
+  const max = Math.max(...vals);
+  const el = document.getElementById('weekly-chart');
+  if (!el) return;
+  el.innerHTML = vals.map((v, i) => {
+    const h = Math.round((v / max) * 70);
+    const isToday = i === 4;
+    return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:80px;gap:4px">
+      <div style="font-size:9px;color:var(--text3)">R$${v}</div>
+      <div style="width:100%;background:${isToday ? 'var(--accent)' : 'rgba(123,79,255,.3)'};border-radius:3px 3px 0 0;height:${h}px;transition:height .5s"></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function closeModalOnBg(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+let aiDescTimer = null;
+function scheduleAiDesc() {
+  clearTimeout(aiDescTimer);
+  const name = document.getElementById('modal-name').value.trim();
+  if (!name) return;
+  document.getElementById('ai-desc-loading').style.display = 'inline';
+  document.getElementById('ai-desc-text').textContent = 'Gerando descrição otimizada...';
+  aiDescTimer = setTimeout(() => generateAiDesc(name), 900);
+}
+
+async function generateAiDesc(name) {
+  const platform = document.getElementById('modal-platform').value;
+  const platformName = platform === 'shopee' ? 'Shopee' : platform === 'ml' ? 'Mercado Livre' : 'Shopee e Mercado Livre';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        messages: [{
+          role: 'user',
+          content: `Crie uma descrição curta e persuasiva para anúncio de dropshipping do produto "${name}" na plataforma ${platformName}. Máximo 3 linhas, foco em benefícios e urgência. Sem asteriscos nem markdown.`
+        }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || 'Produto de alta qualidade com entrega rápida e garantia incluída.';
+    document.getElementById('ai-desc-text').textContent = text;
+  } catch {
+    document.getElementById('ai-desc-text').textContent = `${name} — Produto premium com qualidade garantida! Aproveite frete grátis e entrega expressa. Milhares de clientes satisfeitos. Compre agora e receba em casa!`;
+  } finally {
+    document.getElementById('ai-desc-loading').style.display = 'none';
+  }
+}
+
+function calcMargin() {
+  const cost = parseFloat(document.getElementById('modal-cost').value) || 0;
+  const price = parseFloat(document.getElementById('modal-price').value) || 0;
+  const preview = document.getElementById('margin-preview');
+  if (!cost && !price) { preview.style.display = 'none'; return; }
+  preview.style.display = 'block';
+  const fee = price * 0.15;
+  const ship = 8;
+  const margin = price > 0 ? ((price - cost - fee - ship) / price * 100).toFixed(1) : 0;
+  document.getElementById('mp-cost').textContent = `- R$ ${cost.toFixed(2)}`;
+  document.getElementById('mp-fee').textContent = `- R$ ${fee.toFixed(2)}`;
+  document.getElementById('mp-margin').textContent = `${margin}% (R$ ${(price - cost - fee - ship).toFixed(2)})`;
+  document.getElementById('mp-margin').style.color = margin >= 20 ? 'var(--green)' : margin >= 0 ? 'var(--yellow)' : 'var(--red)';
+}
+
+function createListing() {
+  const name = document.getElementById('modal-name').value;
+  if (!name) { alert('Preencha o nome do produto!'); return; }
+  closeModal();
+  setTimeout(() => alert(`✅ "${name}" publicado com sucesso!\n\nA IA otimizou seu anúncio automaticamente.`), 300);
+}
+
+// ══════════════════════════════════════════════
+// AI CHAT
+// ══════════════════════════════════════════════
+const chatHistory = [];
+let isStreaming = false;
+
+function addMsg(role, text) {
+  const msgs = document.getElementById('chat-messages');
+  const isAI = role === 'ai';
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar">${isAI ? '🤖' : '👤'}</div>
+    <div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-avatar">🤖</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  document.getElementById('typing-indicator')?.remove();
+}
+
+async function sendMessage() {
+  if (isStreaming) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = '44px';
+  addMsg('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  isStreaming = true;
+  document.getElementById('send-btn').disabled = true;
+  addTyping();
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 500,
+        system: `Você é o DropAI, assistente especializado em dropshipping para Shopee e Mercado Livre no Brasil. 
+Contexto da loja: 62 produtos ativos, receita mensal R$ 18.420, margem média 34%, 347 pedidos este mês.
+Principais produtos: Fone Bluetooth TWS X9 (94 vendas), Capinha iPhone 15 Pro (142 vendas), Smartwatch D20 (58 vendas).
+Forneça respostas práticas, concisas e acionáveis. Use emojis moderadamente. Responda sempre em português.`,
+        messages: chatHistory
+      })
+    });
+    const data = await resp.json();
+    const reply = data.content?.[0]?.text || 'Desculpe, tive um problema. Tente novamente!';
+    removeTyping();
+    addMsg('ai', reply);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch {
+    removeTyping();
+    addMsg('ai', 'Ops! Não consegui conectar. Verifique sua conexão e tente novamente. 🔄');
+  } finally {
+    isStreaming = false;
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+function sendChip(text) {
+  document.getElementById('chat-input').value = text;
+  sendMessage();
+  goTo('ai');
+}
+
+function quickAsk(topic) {
+  const msgs = { tendências: 'Quais produtos estão em alta esta semana na Shopee e Mercado Livre?', margem: 'Analise minha margem atual e sugira como melhorá-la', fornecedor: 'Quais fornecedores você recomenda para minha loja?', precificação: 'Como definir o preço ideal dos meus produtos?' };
+  sendChip(msgs[topic] || topic);
+}
+
+function analyzeProduct(name) {
+  sendChip(`Analise o produto "${name}" da minha loja: oportunidades, riscos e sugestões de otimização`);
+  goTo('ai');
+}
+
+function askSupplier(name) {
+  sendChip(`Avalie o fornecedor "${name}" para minha loja dropshipping. Vale a pena trabalhar com eles?`);
+  goTo('ai');
+}
+
+async function refreshTrending() {
+  const btn = document.querySelector('[onclick="refreshTrending()"]');
+  btn.textContent = '⏳ Atualizando...';
+  btn.disabled = true;
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 200,
+        messages: [{ role: 'user', content: 'Sugira 3 produtos em alta para dropshipping no Brasil agora. Responda em formato: produto | categoria | crescimento%. Apenas a lista, sem texto extra.' }]
+      })
+    });
+    const data = await resp.json();
+    alert('✨ IA Atualizado!\n\n' + (data.content?.[0]?.text || 'Dados atualizados!'));
+  } catch { alert('Erro ao conectar IA'); }
+  btn.textContent = '⚡ Atualizar IA';
+  btn.disabled = false;
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = '44px';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// ══════════════════════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════════════════════
+let deferredPrompt = null;
+const banner = document.getElementById('install-banner');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (window.innerWidth >= 769) banner.classList.add('desktop');
+  setTimeout(() => banner.classList.add('show'), 3000);
+});
+
+document.getElementById('install-btn-action').addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') dismissInstall();
+    deferredPrompt = null;
+  }
+});
+
+function dismissInstall() {
+  banner.classList.remove('show');
+  setTimeout(() => banner.style.display = 'none', 400);
+}
+
+// iOS install hint
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+if (isIOS && !isStandalone) {
+  setTimeout(() => {
+    banner.querySelector('.install-text').innerHTML = 'Instalar no iPhone <small>Toque em Compartilhar → "Adicionar à tela de início"</small>';
+    banner.querySelector('.install-btn').style.display = 'none';
+    banner.classList.add('show');
+  }, 4000);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+renderProducts();
+renderOrders();
+renderTrending();
+renderSuppliers();
+renderWeeklyChart();
+</script>
+</body>
+</html>
